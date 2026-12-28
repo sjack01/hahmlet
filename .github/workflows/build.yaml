@@ -6,46 +6,47 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+
     steps:
-    - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-    - name: Set up Python 3.8
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.8'
+      - name: Set up Python 3.8
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.8'
 
-    - name: Install Linux dependencies
-      run: |
-        sudo snap install yq
+      - name: Install Linux dependencies
+        run: |
+          sudo snap install yq
 
-    - name: Build font
-      run: make build
+      - name: Build font
+        run: make build
 
-    - name: Check with fontbakery
-      run: make test
-      continue-on-error: true
+      - name: Check with fontbakery
+        run: make test
+        continue-on-error: true
 
-    - name: Generate proofs
-      run: make proof
+      - name: Generate proofs
+        run: make proof
 
-    - name: Gather
-      run: |
-        mkdir -p for-gh-pages
-        mv fontbakery-report.html for-gh-pages
-        mv proof/* for-gh-pages
+      - name: Gather
+        run: |
+          mkdir -p for-gh-pages
+          if [ -f fontbakery-report.html ]; then
+            cp fontbakery-report.html for-gh-pages/
+          fi
+          if [ -d proof ]; then
+            cp -r proof for-gh-pages/
+          fi
 
-    - name: Archive artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: Artifacts
-        path: |
-          for-gh-pages
-          **/*.ttf
-          **/*.otf
-          **/*.woff
-          **/*.woff2
-
-    - name: Remove temp folder
-      run: |
-        rm -rf for-gh-pages
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hahmlet-Fonts
+          path: |
+            fonts/
+            for-gh-pages/
+          if-no-files-found: error
+          retention-days: 30
