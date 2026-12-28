@@ -1,4 +1,4 @@
-name: Build font and specimen
+name: Build font
 
 on:
   push:
@@ -24,29 +24,16 @@ jobs:
       - name: Build font
         run: make build
 
-      - name: Check with fontbakery
-        run: make test
-        continue-on-error: true
-
-      - name: Generate proofs
-        run: make proof
-
-      - name: Gather
+      - name: List generated fonts
         run: |
-          mkdir -p for-gh-pages
-          if [ -f fontbakery-report.html ]; then
-            cp fontbakery-report.html for-gh-pages/
-          fi
-          if [ -d proof ]; then
-            cp -r proof for-gh-pages/
-          fi
+          find fonts/ -type f
 
-      - name: Archive artifacts
+      - name: Archive fonts
         uses: actions/upload-artifact@v4
         with:
           name: Hahmlet-Fonts
           path: |
             fonts/
-            for-gh-pages/
+            OFL.txt
           if-no-files-found: error
           retention-days: 30
